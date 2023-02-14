@@ -7,7 +7,7 @@ import (
 	"regexp"
 	"strings"
 
-	http "github.com/Danny-Dasilva/fhttp"
+	http "github.com/bogdanfinn/fhttp"
 )
 
 func (in *Instance) JoinServer() (int, error) {
@@ -39,8 +39,6 @@ func (in *Instance) JoinServer() (int, error) {
 		`x-discord-locale`:     `en-US`,
 		`x-super-properties`:   in.SuperProperties,
 	}, req)
-
-	fmt.Println(req.Header)
 
 	resp, err := in.Client.Do(req)
 

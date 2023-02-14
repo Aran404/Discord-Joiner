@@ -1,6 +1,6 @@
 {
     "license": "OptiBoosts-E012-36ND",
-    "threads": 100,
-    "proxyless": false,
+    "threads": 1,
+    "proxyless": true,
     "apiKey": "CAI-A1AE6066CD4B7A119D885C05F7227B05"
 }

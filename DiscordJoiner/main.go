@@ -3,9 +3,11 @@ package main
 import (
 	auth "DiscordJoiner/Core/Auth"
 	captcha "DiscordJoiner/Core/CapSolver"
+	client "DiscordJoiner/Core/Client"
 	joiner "DiscordJoiner/Core/Joiner"
-	client "DiscordJoiner/Core/TlsClient"
 	utils "DiscordJoiner/Core/Utils"
+	"math/rand"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -20,7 +22,7 @@ var (
 	Tokens                                              []string
 	Proxies                                             *utils.Iterator
 	Wg                                                  sync.WaitGroup
-	Invite                                              string
+	Invite, Delay                                       string
 )
 
 func init() {
@@ -42,20 +44,34 @@ func init() {
 }
 
 func createThread(proxy, token, invite string) {
-	tlsClient, err := client.NewClient(client.Browser{JA3: "771,4865-4866-4867-49195-49199-49196-49200-52393-52392-49171-49172-156-157-47-53,0-23-65281-10-11-35-16-5-13-18-51-45-43-27-17513-21,29-23-24,0", UserAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/108.0.0.0 Safari/537.36", Cookies: nil}, 60, false, "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/108.0.0.0 Safari/537.36", "http://0P1Mk9Xfm-cc-ca-sid-94493709:X8dU4t3Lb@gw.proxy.rainproxy.io:5959")
+	var (
+		OS       string
+		SechChUa string
+	)
+	_, details, tlsClient, err := client.NewTlsClient("", true, 60)
 
 	if err != nil {
 		utils.LogError("%v", err)
 		return
 	}
 
+	userAgent := details["UserAgent"].(string)
+
+	if strings.Contains(userAgent, "Chrome/") {
+		SechChUa = strings.Split(strings.Split(userAgent, "Chrome/")[1], ".")[0]
+	}
+
+	if client.NotBlacklistedOS(userAgent) {
+		if strings.Contains(userAgent, "Macintosh") {
+			OS = "macOS"
+		} else if strings.Contains(userAgent, "Windows") {
+			OS = "Windows"
+		}
+	}
+
 	if strings.Contains(token, ":") {
 		token = strings.Split(token, ":")[2]
 	}
-
-	userAgent := "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/108.0.0.0 Safari/537.36"
-	SechChUa := "108"
-	OS := "MacOS"
 
 	in := joiner.Instance{
 		UserAgent: userAgent,
@@ -171,13 +187,17 @@ func main() {
 		Invite = strings.Split(Invite, "invite/")[1]
 	}
 
+	Delay = utils.LogInput("%v", "What is your delay (Example: 10-50)")
+
+	BaseDelay, LimitDelay := strings.Split(Delay, "-")[0], strings.Split(Delay, "-")[1]
+
+	NBaseDelay, _ := strconv.Atoi(BaseDelay)
+	NLimitDelay, _ := strconv.Atoi(LimitDelay)
+
 	utils.Clear()
 
-	guard := make(chan struct{}, Config.Threads)
-
 	for _, v := range Tokens {
-		guard <- struct{}{}
-		Wg.Add(1)
+		rand.Seed(time.Now().UTC().UnixNano())
 
 		var Proxy string
 
@@ -187,12 +207,8 @@ func main() {
 			Proxy = ""
 		}
 
-		go func(token string) {
-			createThread(Proxy, token, Invite)
-			Wg.Done()
-			<-guard
-		}(v)
-	}
+		createThread(Proxy, v, Invite)
 
-	Wg.Wait()
+		time.Sleep(time.Duration(rand.Intn(NLimitDelay)+NBaseDelay) * time.Second)
+	}
 }

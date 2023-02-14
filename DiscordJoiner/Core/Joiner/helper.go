@@ -6,7 +6,7 @@ import (
 	"io"
 	"strings"
 
-	http "github.com/Danny-Dasilva/fhttp"
+	http "github.com/bogdanfinn/fhttp"
 )
 
 func (in *Instance) AddHeaders(common bool, headers map[string]string, req *http.Request) {
@@ -73,7 +73,25 @@ func (in *Instance) GetBuildNumber(js string) (string, error) {
 }
 
 func (in *Instance) BuildBase64() {
-	toEncode := []byte(`{"os":"Mac OS X","browser":"Chrome","device":"","system_locale":"en-US,en","browser_user_agent":"` + in.UserAgent + `","browser_version":"` + in.SechChUa + `.0.0.0","os_version":"10.15.7","referrer":"","referring_domain":"","referrer_current":"","referring_domain_current":"","release_channel":"stable","client_build_number":` + in.BuildNumber + `,"client_event_source":null}`)
+	var OS, Browser string
+
+	if strings.Contains(in.UserAgent, "Windows") {
+		OS = "Windows"
+	} else {
+		OS = "Mac OS X"
+	}
+
+	if strings.Contains(in.UserAgent, "Chrome") {
+		Browser = "Chrome"
+	} else if strings.Contains(in.UserAgent, "Firefox") {
+		Browser = "Firefox"
+	} else if strings.Contains(in.UserAgent, "OPR") {
+		Browser = "Chrome"
+	} else if strings.Contains(in.UserAgent, "Safari") {
+		Browser = "Safari"
+	}
+
+	toEncode := []byte(`{"os":"` + OS + `","browser":"` + Browser + `","device":"","system_locale":"en-US,en","browser_user_agent":"` + in.UserAgent + `","browser_version":"` + in.SechChUa + `.0.0.0","os_version":"10.15.7","referrer":"","referring_domain":"","referrer_current":"","referring_domain_current":"","release_channel":"stable","client_build_number":` + in.BuildNumber + `,"client_event_source":null}`)
 	in.SuperProperties = base64.StdEncoding.EncodeToString(toEncode)
 	toEncode = []byte(`{"location":"Join Guild","location_guild_id":"` + in.GuildId + `","location_channel_id":"` + in.ChannelId + `","location_channel_type":0}`)
 	in.ContextProperties = base64.StdEncoding.EncodeToString(toEncode)

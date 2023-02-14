@@ -1,7 +1,7 @@
 package joiner
 
 import (
-	http "github.com/Danny-Dasilva/fhttp"
+	tls_client "github.com/bogdanfinn/tls-client"
 )
 
 type Config struct {
@@ -17,7 +17,7 @@ type Config struct {
 }
 
 type Instance struct {
-	Client                        *http.Client
+	Client                        tls_client.HttpClient
 	OS                            string
 	Token                         string
 	SechChUa                      string
